@@ -1,0 +1,192 @@
+package controller;
+
+import dao.PersistenceRepository;
+import model.UserAccount;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public class AuthController {
+    public static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final long LOCKOUT_DURATION_MS = 30_000L;
+
+    public static final class AuthResult {
+        private final boolean success;
+        private final String message;
+        private final UserAccount account;
+
+        private AuthResult(boolean success, String message, UserAccount account) {
+            this.success = success;
+            this.message = message;
+            this.account = account;
+        }
+
+        public static AuthResult ok(String message, UserAccount account) {
+            return new AuthResult(true, message, account);
+        }
+
+        public static AuthResult fail(String message) {
+            return new AuthResult(false, message, null);
+        }
+
+        public boolean isSuccess() { return success; }
+        public String getMessage() { return message; }
+        public UserAccount getAccount() { return account; }
+    }
+
+    private final PersistenceRepository repository;
+    private UserAccount currentUser;
+
+    public AuthController(PersistenceRepository repository) {
+        this.repository = repository;
+    }
+
+    public AuthResult register(
+            String username,
+            String password,
+            String confirmPassword,
+            String securityQuestion,
+            String securityAnswer) {
+        String cleanUser = username == null ? "" : username.trim();
+        if (cleanUser.length() < 3) {
+            return AuthResult.fail("Username must be at least 3 characters.");
+        }
+        if (password == null || password.length() < 4) {
+            return AuthResult.fail("Password must be at least 4 characters.");
+        }
+        if (!password.equals(confirmPassword)) {
+            return AuthResult.fail("Passwords do not match.");
+        }
+        if (securityAnswer == null || securityAnswer.trim().isEmpty()) {
+            return AuthResult.fail("Security answer is required for recovery.");
+        }
+        if (repository.findUserByUsername(cleanUser).isPresent()) {
+            return AuthResult.fail("Username '" + cleanUser + "' is already registered.");
+        }
+
+        String salt = PasswordHasher.generateSalt();
+        String pwHash = PasswordHasher.hash(password, salt);
+        String ansHash = PasswordHasher.hash(securityAnswer.trim().toLowerCase(), salt);
+        UserAccount account = new UserAccount(
+                UUID.randomUUID().toString(),
+                cleanUser,
+                pwHash,
+                salt,
+                securityQuestion,
+                ansHash
+        );
+        repository.saveUser(account);
+        return AuthResult.ok("Account created for " + cleanUser + ". You may now sign in.", account);
+    }
+
+    public AuthResult login(String username, String password, boolean rememberMe) {
+        String cleanUser = username == null ? "" : username.trim();
+        if (cleanUser.isEmpty() || password == null || password.isEmpty()) {
+            return AuthResult.fail("Please enter both username and password.");
+        }
+
+        Optional<UserAccount> opt = repository.findUserByUsername(cleanUser);
+        if (opt.isEmpty()) {
+            return AuthResult.fail("Invalid credentials — account not found.");
+        }
+
+        UserAccount account = opt.get();
+        long now = System.currentTimeMillis();
+        if (account.isLockedOut(now)) {
+            long secLeft = Math.max(1L, (account.getLockedUntilEpochMs() - now) / 1000L);
+            return AuthResult.fail("Account locked. Try again in " + secLeft + "s.");
+        }
+
+        if (!PasswordHasher.verify(password, account.getSalt(), account.getPasswordHash())) {
+            int attempts = account.getFailedLoginAttempts() + 1;
+            account.setFailedLoginAttempts(attempts);
+            if (attempts >= MAX_FAILED_ATTEMPTS) {
+                account.setLockedUntilEpochMs(now + LOCKOUT_DURATION_MS);
+                account.setFailedLoginAttempts(0);
+                repository.saveUser(account);
+                return AuthResult.fail("Too many failed attempts — locked for 30s.");
+            }
+            repository.saveUser(account);
+            int remaining = MAX_FAILED_ATTEMPTS - attempts;
+            return AuthResult.fail("Invalid credentials — " + remaining
+                    + (remaining == 1 ? " attempt" : " attempts") + " remaining before lockout.");
+        }
+
+        account.setFailedLoginAttempts(0);
+        account.setLockedUntilEpochMs(0L);
+        repository.saveUser(account);
+        repository.setRememberedUsername(rememberMe ? account.getUsername() : "");
+        this.currentUser = account;
+        return AuthResult.ok("Welcome back, " + account.getUsername() + ".", account);
+    }
+
+    public Optional<String> lookupSecurityQuestion(String username) {
+        if (username == null || username.isBlank()) return Optional.empty();
+        return repository.findUserByUsername(username.trim()).map(UserAccount::getSecurityQuestion);
+    }
+
+    public AuthResult recoverPassword(String username, String securityAnswer, String newPassword) {
+        String cleanUser = username == null ? "" : username.trim();
+        if (cleanUser.isEmpty() || securityAnswer == null || securityAnswer.isBlank()) {
+            return AuthResult.fail("Enter username and security answer.");
+        }
+        if (newPassword == null || newPassword.length() < 4) {
+            return AuthResult.fail("New password must be at least 4 characters.");
+        }
+        Optional<UserAccount> opt = repository.findUserByUsername(cleanUser);
+        if (opt.isEmpty()) {
+            return AuthResult.fail("No account found for '" + cleanUser + "'.");
+        }
+        UserAccount account = opt.get();
+        String normalizedAnswer = securityAnswer.trim().toLowerCase();
+        if (!PasswordHasher.verify(normalizedAnswer, account.getSalt(), account.getSecurityAnswerHash())) {
+            return AuthResult.fail("Security answer does not match.");
+        }
+
+        String newSalt = PasswordHasher.generateSalt();
+        account.setSalt(newSalt);
+        account.setPasswordHash(PasswordHasher.hash(newPassword, newSalt));
+
+        account.setSecurityAnswerHash(PasswordHasher.hash(normalizedAnswer, newSalt));
+        account.setFailedLoginAttempts(0);
+        account.setLockedUntilEpochMs(0L);
+        repository.saveUser(account);
+        return AuthResult.ok("Password reset complete. You can now sign in.", account);
+    }
+
+    public AuthResult changePasswordForCurrentUser(String oldPassword, String newPassword) {
+        if (currentUser == null) return AuthResult.fail("No active session.");
+        if (!PasswordHasher.verify(oldPassword, currentUser.getSalt(), currentUser.getPasswordHash())) {
+            return AuthResult.fail("Current password is incorrect.");
+        }
+        if (newPassword == null || newPassword.length() < 4) {
+            return AuthResult.fail("New password must be at least 4 characters.");
+        }
+        currentUser.setPasswordHash(PasswordHasher.hash(newPassword, currentUser.getSalt()));
+        repository.saveUser(currentUser);
+        return AuthResult.ok("Password updated.", currentUser);
+    }
+
+    public void deleteCurrentUser() {
+        if (currentUser != null) {
+            repository.deleteUser(currentUser.getUserId());
+            currentUser = null;
+        }
+    }
+
+    public void logout() {
+        this.currentUser = null;
+    }
+
+    public boolean isLoggedIn() {
+        return currentUser != null;
+    }
+
+    public UserAccount getCurrentUser() {
+        return currentUser;
+    }
+
+    public String getRememberedUsername() {
+        return repository.getRememberedUsername();
+    }
+}

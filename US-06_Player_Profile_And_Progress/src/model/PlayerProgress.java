@@ -1,0 +1,234 @@
+package model;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public class PlayerProgress {
+    private String userId;
+    private final Set<String> unlockedLevels = new LinkedHashSet<>();
+    private final Set<String> completedLevels = new LinkedHashSet<>();
+    private final Set<String> defeatedBosses = new LinkedHashSet<>();
+    private final Map<String, Integer> bestScoresByLevel = new LinkedHashMap<>();
+    private final Map<String, Double> bestTimesByLevel = new LinkedHashMap<>();
+    private int totalScore;
+    private int essences;
+    private int deaths;
+    private long timePlayedSeconds;
+    private String lastPlayedLevelId = "LEVEL_1";
+
+    public PlayerProgress() {
+        this.unlockedLevels.add("LEVEL_1");
+    }
+
+    public PlayerProgress(String userId) {
+        this();
+        this.userId = userId;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
+    public Set<String> getUnlockedLevels() {
+        return Collections.unmodifiableSet(unlockedLevels);
+    }
+
+    public void setUnlockedLevels(List<String> levels) {
+        unlockedLevels.clear();
+        unlockedLevels.add("LEVEL_1");
+        if (levels != null) {
+            for (String lvl : levels) {
+                if (lvl != null && !lvl.isBlank()) {
+                    unlockedLevels.add(lvl.trim());
+                }
+            }
+        }
+    }
+
+    public void unlockLevel(String levelId) {
+        if (levelId != null && !levelId.isBlank()) {
+            unlockedLevels.add(levelId.trim());
+        }
+    }
+
+    public boolean isLevelUnlocked(String levelId) {
+        return unlockedLevels.contains(levelId);
+    }
+
+    public Set<String> getCompletedLevels() {
+        return Collections.unmodifiableSet(completedLevels);
+    }
+
+    public void setCompletedLevels(List<String> levels) {
+        completedLevels.clear();
+        if (levels != null) {
+            for (String lvl : levels) {
+                if (lvl != null && !lvl.isBlank()) {
+                    completedLevels.add(lvl.trim());
+                }
+            }
+        }
+    }
+
+    public boolean isLevelCompleted(String levelId) {
+        return completedLevels.contains(levelId);
+    }
+
+    public Set<String> getDefeatedBosses() {
+        return Collections.unmodifiableSet(defeatedBosses);
+    }
+
+    public void setDefeatedBosses(List<String> bosses) {
+        defeatedBosses.clear();
+        if (bosses != null) {
+            for (String b : bosses) {
+                if (b != null && !b.isBlank()) {
+                    defeatedBosses.add(b.trim());
+                }
+            }
+        }
+    }
+
+    public void recordLevelCompletion(String levelId, String bossName, int runScore, double elapsedSeconds) {
+        if (levelId == null || levelId.isBlank()) {
+            return;
+        }
+        completedLevels.add(levelId);
+        if (bossName != null && !bossName.isBlank()) {
+            defeatedBosses.add(bossName);
+        }
+        int prevBest = bestScoresByLevel.getOrDefault(levelId, 0);
+        if (runScore > prevBest) {
+            bestScoresByLevel.put(levelId, runScore);
+        }
+        double prevTime = bestTimesByLevel.getOrDefault(levelId, Double.MAX_VALUE);
+        if (elapsedSeconds > 0 && elapsedSeconds < prevTime) {
+            bestTimesByLevel.put(levelId, elapsedSeconds);
+        }
+        recalculateTotalScore();
+        this.essences += Math.max(50, runScore / 10);
+
+        switch (levelId) {
+            case "LEVEL_1" -> unlockLevel("LEVEL_2");
+            case "LEVEL_2" -> unlockLevel("LEVEL_4");
+            case "LEVEL_4" -> unlockLevel("LEVEL_3");
+            default -> { }
+        }
+    }
+
+    public void recalculateTotalScore() {
+        int sum = 0;
+        for (int s : bestScoresByLevel.values()) {
+            sum += s;
+        }
+        this.totalScore = sum;
+    }
+
+    public Map<String, Integer> getBestScoresByLevel() {
+        return Collections.unmodifiableMap(bestScoresByLevel);
+    }
+
+    public void putBestScore(String levelId, int score) {
+        if (levelId != null && score >= 0) {
+            bestScoresByLevel.put(levelId, score);
+            recalculateTotalScore();
+        }
+    }
+
+    public Map<String, Double> getBestTimesByLevel() {
+        return Collections.unmodifiableMap(bestTimesByLevel);
+    }
+
+    public void putBestTime(String levelId, double seconds) {
+        if (levelId != null && seconds > 0) {
+            bestTimesByLevel.put(levelId, seconds);
+        }
+    }
+
+    public int getTotalScore() {
+        return totalScore;
+    }
+
+    public void setTotalScore(int totalScore) {
+        this.totalScore = Math.max(0, totalScore);
+    }
+
+    public int getEssences() {
+        return essences;
+    }
+
+    public void setEssences(int essences) {
+        this.essences = Math.max(0, essences);
+    }
+
+    public void addEssences(int amount) {
+        if (amount > 0) {
+            this.essences += amount;
+        }
+    }
+
+    public int getDeaths() {
+        return deaths;
+    }
+
+    public void setDeaths(int deaths) {
+        this.deaths = Math.max(0, deaths);
+    }
+
+    public void incrementDeaths() {
+        this.deaths++;
+    }
+
+    public long getTimePlayedSeconds() {
+        return timePlayedSeconds;
+    }
+
+    public void setTimePlayedSeconds(long timePlayedSeconds) {
+        this.timePlayedSeconds = Math.max(0L, timePlayedSeconds);
+    }
+
+    public void addTimePlayedSeconds(long deltaSeconds) {
+        if (deltaSeconds > 0) {
+            this.timePlayedSeconds += deltaSeconds;
+        }
+    }
+
+    public String getLastPlayedLevelId() {
+        return lastPlayedLevelId;
+    }
+
+    public void setLastPlayedLevelId(String lastPlayedLevelId) {
+        if (lastPlayedLevelId != null && !lastPlayedLevelId.isBlank()) {
+            this.lastPlayedLevelId = lastPlayedLevelId;
+        }
+    }
+
+    public int getSealsBrokenCount() {
+        return Math.min(4, completedLevels.size());
+    }
+
+    public boolean isHiddenLevelRevealed() {
+        return unlockedLevels.contains("LEVEL_3") || completedLevels.contains("LEVEL_4");
+    }
+
+    public List<String> getUnlockedLevelsList() {
+        return new ArrayList<>(unlockedLevels);
+    }
+
+    public List<String> getCompletedLevelsList() {
+        return new ArrayList<>(completedLevels);
+    }
+
+    public List<String> getDefeatedBossesList() {
+        return new ArrayList<>(defeatedBosses);
+    }
+}

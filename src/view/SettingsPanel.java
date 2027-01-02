@@ -2,6 +2,11 @@ package view;
 
 import controller.ui.SettingsPresenter;
 
+/**
+ * Swing view for the settings screen (gameplay, audio and HUD options).
+ * The panel presents sliders and check boxes and reports save/exit intent to
+ * its {@link controller.ui.SettingsPresenter}; it does not persist anything itself.
+ */
 public class SettingsPanel extends javax.swing.JPanel {
     private SettingsPresenter presenter;
 
@@ -9,6 +14,7 @@ public class SettingsPanel extends javax.swing.JPanel {
         initComponents();
     }
 
+    /** Binds the presenter that loads, applies and persists the chosen settings. */
     public void bind(SettingsPresenter presenter) {
         this.presenter = presenter;
     }

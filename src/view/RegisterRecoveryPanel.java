@@ -2,6 +2,12 @@ package view;
 
 import controller.ui.RegisterRecoveryPresenter;
 
+/**
+ * Swing view that hosts both the account-registration card and the
+ * password-recovery card side by side. Like the other views it is passive:
+ * every action simply delegates to {@link controller.ui.RegisterRecoveryPresenter},
+ * keeping all validation and persistence out of the component layer.
+ */
 public class RegisterRecoveryPanel extends javax.swing.JPanel {
     private RegisterRecoveryPresenter presenter;
 
@@ -9,6 +15,7 @@ public class RegisterRecoveryPanel extends javax.swing.JPanel {
         initComponents();
     }
 
+    /** Wires the presenter whose callbacks drive registration and recovery. */
     public void bind(RegisterRecoveryPresenter presenter) {
         this.presenter = presenter;
     }

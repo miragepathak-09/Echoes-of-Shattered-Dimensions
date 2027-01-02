@@ -151,6 +151,7 @@ public class UserAccount {
         return lockedUntilEpochMs > nowEpochMs;
     }
 
+    /** Two accounts are considered equal when they share the same user id. */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;

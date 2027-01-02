@@ -3,6 +3,11 @@ package model;
 import java.time.Instant;
 import java.util.Objects;
 
+/**
+ * Model representing a registered player account.
+ * Holds credentials in hashed form only, along with recovery data and the
+ * lockout counters used to throttle repeated failed login attempts.
+ */
 public class UserAccount {
     private String userId;
     private String username;
@@ -141,6 +146,7 @@ public class UserAccount {
         this.lockedUntilEpochMs = Math.max(0L, lockedUntilEpochMs);
     }
 
+    /** True while the account is still within its post-failure lockout window. */
     public boolean isLockedOut(long nowEpochMs) {
         return lockedUntilEpochMs > nowEpochMs;
     }

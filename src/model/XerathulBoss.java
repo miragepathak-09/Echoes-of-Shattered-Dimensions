@@ -11,6 +11,14 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
+/**
+ * Final boss — Xerathul, the Architect of Infinity.
+ * <p>
+ * A floating glaive-wielding boss whose kit is built around geometry: prism slashes
+ * that fire crescent projectiles, a spatial shift that teleports and sweeps, cube
+ * barrages, ground tesseract beams, and orbiting cubes. Phase 3 widens barrages
+ * and adds extra beams, while phases 2+ chain a second prism strike.
+ */
 public class XerathulBoss extends BossEntity {
     private static final Color PRISM = new Color(142, 224, 255);
     private static final Color PRISM_PALE = new Color(232, 248, 255);
@@ -28,6 +36,10 @@ public class XerathulBoss extends BossEntity {
         super.beginCombat();
     }
 
+    /**
+     * Spawns projectiles and hazards once the current telegraph completes.
+     * Offsets are clamped to the arena bounds so patterns never spawn off-screen.
+     */
     @Override
     protected void onTelegraphRelease(PlayerEntity player, List<Projectile> projectiles, List<HazardZone> hazards) {
         switch (action) {
@@ -90,6 +102,11 @@ public class XerathulBoss extends BossEntity {
         }
     }
 
+    /**
+     * Boss AI state machine. Xerathul keeps a preferred spacing, randomly spatial-shifts
+     * when the player is far, and otherwise cycles through its geometric attacks with
+     * a shorter rotation in earlier phases.
+     */
     @Override
     protected void updateAttack(PlayerEntity player, double dt, List<Projectile> projectiles, List<HazardZone> hazards) {
         if (actionTimer > 0) actionTimer = Math.max(0.0, actionTimer - dt);
@@ -160,6 +177,11 @@ public class XerathulBoss extends BossEntity {
         }
     }
 
+    /**
+     * Draws the robed, polygonal boss together with its halo, orbiting cubes and
+     * prism glaive. Arm and weapon transforms react to prism/casting actions and
+     * the windup ratio of the active telegraph.
+     */
     @Override
     protected void drawBody(Graphics2D g2, double t, double tel) {
         boolean prism = action.startsWith("prism");
@@ -355,6 +377,9 @@ public class XerathulBoss extends BossEntity {
         }
     }
 
+    /**
+     * Paints two counter-rotating geometric halos around the given center point.
+     */
     private void drawHalo(Graphics2D g2, double cx, double cy, double t, double strength) {
         for (int i = 0; i < 2; i++) {
             AffineTransform old = g2.getTransform();
@@ -373,6 +398,9 @@ public class XerathulBoss extends BossEntity {
         }
     }
 
+    /**
+     * Draws one spinning cube in the boss's orbiting set, bobbing with a per-index phase.
+     */
     private void drawOrbitCube(Graphics2D g2, double x, double y, double size, double angle, double t, int idx) {
         AffineTransform old = g2.getTransform();
         g2.translate(x, y + Math.sin(t * 2.4 + idx) * 2.5);

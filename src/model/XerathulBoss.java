@@ -1,5 +1,7 @@
 package model;
 
+// Implements the final boss encounter and its combat phases.
+
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.GradientPaint;

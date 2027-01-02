@@ -4,6 +4,11 @@ import controller.AuthController;
 import java.awt.Font;
 import javax.swing.BorderFactory;
 
+/**
+ * US-01 (User Registration) Swing view combining the registration and
+ * password-recovery cards. Delegates all business logic to
+ * {@link controller.AuthController} through its {@link Listener} callback.
+ */
 public class RegisterRecoveryPanel extends javax.swing.JPanel {
     public interface Listener {
         void onBackToLogin();
@@ -22,6 +27,11 @@ public class RegisterRecoveryPanel extends javax.swing.JPanel {
         applyThemePolish();
     }
 
+    /**
+     * Applies the shared dark theme to the generated components. Kept as a
+     * separate method so the NetBeans-generated initComponents block stays
+     * untouched while still allowing the view to be restyled.
+     */
     private void applyThemePolish() {
         headerTitleLabel.setFont(ThemePalette.displayFont(Font.BOLD, 20));
         regTitleLabel.setFont(ThemePalette.displayFont(Font.BOLD, 22));

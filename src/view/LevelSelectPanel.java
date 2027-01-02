@@ -2,6 +2,13 @@ package view;
 
 import controller.ui.LevelSelectPresenter;
 
+/**
+ * Swing view for "The Descent" level-selection screen.
+ * The panel is a passive view: it only forwards button presses to its bound
+ * {@link controller.ui.LevelSelectPresenter}. All component construction lives
+ * in the NetBeans-generated {@code initComponents} block, so handwritten logic
+ * stays outside the generated region.
+ */
 public class LevelSelectPanel extends javax.swing.JPanel {
     private LevelSelectPresenter presenter;
 
@@ -9,6 +16,7 @@ public class LevelSelectPanel extends javax.swing.JPanel {
         initComponents();
     }
 
+    /** Attaches the presenter that handles navigation and level entry. */
     public void bind(LevelSelectPresenter presenter) {
         this.presenter = presenter;
     }

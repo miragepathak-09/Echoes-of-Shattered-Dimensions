@@ -62,7 +62,8 @@ public class LeaderboardEntry implements Comparable<LeaderboardEntry> {
 
     public double getCompletionTimeSeconds() { return completionTimeSeconds; }
     public void setCompletionTimeSeconds(double completionTimeSeconds) {
-        this.completionTimeSeconds = Math.max(0.0, completionTimeSeconds);
+        this.completionTimeSeconds = Double.isFinite(completionTimeSeconds)
+                ? Math.max(0.0, completionTimeSeconds) : 0.0;
     }
 
     public int getDeathsInRun() { return deathsInRun; }

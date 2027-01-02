@@ -16,6 +16,8 @@ import java.util.List;
 
 public final class LevelFactory {
     public static final int WAVE_COUNT = 2;
+    private static final int FIRST_WAVE = 0;
+    private static final int SECOND_WAVE = WAVE_COUNT - 1;
 
     public static final class Spawn {
         public final EnemyType type;
@@ -80,23 +82,23 @@ public final class LevelFactory {
         BossEntity boss;
         switch (id) {
             case "LEVEL_2" -> {
-                spawns.add(new Spawn(EnemyType.VOID_ACOLYTE, 960, 0.0, 0));
-                spawns.add(new Spawn(EnemyType.STAR_REAVER, 1040, 0.0, 1));
+                spawns.add(new Spawn(EnemyType.VOID_ACOLYTE, 960, 0.0, FIRST_WAVE));
+                spawns.add(new Spawn(EnemyType.STAR_REAVER, 1040, 0.0, SECOND_WAVE));
                 boss = new VyrakBoss(bossX, floorY);
             }
             case "LEVEL_4" -> {
-                spawns.add(new Spawn(EnemyType.CRIMSON_GUARD, 960, 0.0, 0));
-                spawns.add(new Spawn(EnemyType.CHAIN_EXECUTIONER, 1040, 0.0, 1));
+                spawns.add(new Spawn(EnemyType.CRIMSON_GUARD, 960, 0.0, FIRST_WAVE));
+                spawns.add(new Spawn(EnemyType.CHAIN_EXECUTIONER, 1040, 0.0, SECOND_WAVE));
                 boss = new MalgravenBoss(bossX, floorY);
             }
             case "LEVEL_3" -> {
-                spawns.add(new Spawn(EnemyType.PRISM_BLADE, 960, 0.0, 0));
-                spawns.add(new Spawn(EnemyType.MIRROR_ECHO, 1040, 0.0, 1));
+                spawns.add(new Spawn(EnemyType.PRISM_BLADE, 960, 0.0, FIRST_WAVE));
+                spawns.add(new Spawn(EnemyType.MIRROR_ECHO, 1040, 0.0, SECOND_WAVE));
                 boss = new XerathulBoss(bossX, floorY);
             }
             default -> {
-                spawns.add(new Spawn(EnemyType.ASHEN_PENITENT, 960, 0.0, 0));
-                spawns.add(new Spawn(EnemyType.CRYPT_SENTINEL, 1040, 0.0, 1));
+                spawns.add(new Spawn(EnemyType.ASHEN_PENITENT, 960, 0.0, FIRST_WAVE));
+                spawns.add(new Spawn(EnemyType.CRYPT_SENTINEL, 1040, 0.0, SECOND_WAVE));
                 boss = new DrakthorBoss(bossX, floorY);
             }
         }

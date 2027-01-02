@@ -3,6 +3,11 @@ package model;
 import java.time.Instant;
 import java.util.Objects;
 
+/**
+ * US-01 (User Registration) account model.
+ * Stores a user's identity, hashed password/security answer and the fields
+ * tracking failed logins and temporary lockouts.
+ */
 public class UserAccount {
     private String userId;
     private String username;

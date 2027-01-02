@@ -2,6 +2,12 @@ package model;
 
 import java.awt.Color;
 
+/**
+ * Stat table and visual palette for each enemy archetype in the game.
+ * Each constant carries combat tuning values (health, speed, damage, reach,
+ * windup/recover timings, block chance, elite flag), a weapon choice, and the
+ * six colours the rendering rig uses to paint that enemy.
+ */
 public enum EnemyType {
     ASHEN_PENITENT("Ashen Penitent", 70, 390.0, 11, 114, 0.20, 0.17, 0.14, 0.92, false,
             FighterArt.Weapon.SWORD,
@@ -89,6 +95,8 @@ public enum EnemyType {
             Color skin) {
         this.displayName = displayName;
         this.maxHp = maxHp;
+        // Enemy speed is scaled up slightly at construction time so the raw
+        // values above can stay readable while gameplay keeps enemies snappy.
         this.speed = speed * 1.12;
         this.damage = damage;
         this.reach = reach;

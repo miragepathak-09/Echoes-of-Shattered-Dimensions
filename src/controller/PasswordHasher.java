@@ -6,17 +6,28 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 
+/**
+ * Stateless password hashing helper for the account system.
+ * Passwords and security answers are never stored in plain text: they are
+ * combined with a per-user random salt and digested with SHA-256.
+ */
 public final class PasswordHasher {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private PasswordHasher() {}
 
+    /** Creates a fresh 16-byte salt, Base64-encoded for safe text storage. */
     public static String generateSalt() {
         byte[] bytes = new byte[16];
         RANDOM.nextBytes(bytes);
         return Base64.getEncoder().encodeToString(bytes);
     }
 
+    /**
+     * Produces the hex-encoded SHA-256 digest of {@code rawValue} salted with
+     * {@code salt}. The salt is folded into the digest input before the raw
+     * value so identical passwords yield different hashes per account.
+     */
     public static String hash(String rawValue, String salt) {
         if (rawValue == null || salt == null) {
             throw new IllegalArgumentException("Value and salt cannot be null.");

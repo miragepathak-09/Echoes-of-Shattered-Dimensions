@@ -108,7 +108,8 @@ public class ProgressionController {
     }
 
     public LevelDefinition getLevel(String levelId) {
-        return catalog.getOrDefault(levelId, catalog.get("LEVEL_1"));
+        String normalizedId = levelId == null ? "" : levelId.trim();
+        return catalog.getOrDefault(normalizedId, catalog.get("LEVEL_1"));
     }
 
     public PlayerProgress loadProgress(UserAccount user) {

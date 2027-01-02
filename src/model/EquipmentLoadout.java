@@ -101,7 +101,8 @@ public class EquipmentLoadout {
     }
 
     public void unlockRewardsForClearedLevel(String levelId) {
-        if (levelId == null) return;
+        if (levelId == null || levelId.isBlank()) return;
+        levelId = levelId.trim();
         if ("LEVEL_3".equals(levelId)) {
             unlockAllForArsenalTest();
             return;

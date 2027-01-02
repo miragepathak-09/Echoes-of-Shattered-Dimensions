@@ -193,8 +193,9 @@ public class ProgressionController {
     }
 
     public List<LeaderboardEntry> getLeaderboard(String filterLevelId) {
-        List<LeaderboardEntry> all = repository.loadLeaderboard();
+        List<LeaderboardEntry> all = new ArrayList<>(repository.loadLeaderboard());
         if (filterLevelId == null || filterLevelId.isBlank() || "ALL".equalsIgnoreCase(filterLevelId)) {
+            all.sort(null);
             return all;
         }
         List<LeaderboardEntry> filtered = new ArrayList<>();
@@ -203,6 +204,7 @@ public class ProgressionController {
                 filtered.add(e);
             }
         }
+        filtered.sort(null);
         return filtered;
     }
 

@@ -228,6 +228,12 @@ public class EnemyEntity extends Combatant {
         }
     }
 
+    /**
+     * Per-frame AI step: decays cooldown/effect timers, then drives state
+     * transitions for reinforcement entry, approach, windup, strike, recovery
+     * and blocking based on player distance and the active difficulty profile.
+     * Hidden or dead enemies short-circuit early.
+     */
     public void updateAI(PlayerEntity player, double dt) {
         if (dt <= 0 || !isActive()) return;
         dt = Math.min(dt, 0.05);

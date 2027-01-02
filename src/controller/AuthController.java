@@ -7,6 +7,18 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+/**
+ * Handles account registration, sign-in, password recovery and session state.
+ * <p>
+ * Security rules enforced here:
+ * <ul>
+ *   <li>Passwords and security answers are salted and hashed via {@link PasswordHasher}.</li>
+ *   <li>Five consecutive wrong passwords temporarily lock the account for 30 seconds.</li>
+ *   <li>Recovery requires the security answer; a successful reset re-salts the hashes.</li>
+ * </ul>
+ * Every operation returns an {@link AuthResult} with a user-facing message instead of
+ * throwing, so the view layer can display feedback directly.
+ */
 public class AuthController {
     public static final int MAX_FAILED_ATTEMPTS = 5;
     private static final long LOCKOUT_DURATION_MS = 30_000L;
@@ -43,6 +55,11 @@ public class AuthController {
         this.repository = repository;
     }
 
+    /**
+     * Creates a new account after validating the email format, username length,
+     * matching passwords and a non-empty security answer. Both email and username
+     * must be unique (case-insensitive via the repository lookup).
+     */
     public AuthResult register(
             String email,
             String username,
@@ -90,6 +107,10 @@ public class AuthController {
         return AuthResult.ok("Account created for " + cleanUser + ". You may now sign in.", account);
     }
 
+    /**
+     * Resolves an account by username first, then by email when the identifier
+     * looks like an address. Shared by login and password recovery.
+     */
     private Optional<UserAccount> findByIdentifier(String identifier) {
         if (identifier == null || identifier.isBlank()) return Optional.empty();
         String clean = identifier.trim();
@@ -99,6 +120,14 @@ public class AuthController {
         return Optional.empty();
     }
 
+    /**
+     * Authenticates a user by email or username.
+     * <p>
+     * Failure path: each wrong password increments the stored attempt counter and
+     * reports how many tries remain. Reaching {@link #MAX_FAILED_ATTEMPTS} sets a
+     * 30-second lockout timestamp and resets the counter. Success clears both fields,
+     * records the "remember me" preference and stores the active session user.
+     */
     public AuthResult login(String identifier, String password, boolean rememberMe) {
         String cleanId = identifier == null ? "" : identifier.trim();
         if (cleanId.isEmpty() || password == null || password.isEmpty()) {
@@ -144,6 +173,11 @@ public class AuthController {
         return findByIdentifier(identifier).map(UserAccount::getSecurityQuestion);
     }
 
+    /**
+     * Resets the password after verifying the security answer. A fresh salt is
+     * generated and used to re-hash both the new password and the answer so old
+     * hashes cannot be replayed. Any lockout state is cleared as well.
+     */
     public AuthResult recoverPassword(String identifier, String securityAnswer, String newPassword) {
         String cleanId = identifier == null ? "" : identifier.trim();
         if (cleanId.isEmpty() || securityAnswer == null || securityAnswer.isBlank()) {
@@ -173,6 +207,9 @@ public class AuthController {
         return AuthResult.ok("Password reset complete. You can now sign in.", account);
     }
 
+    /**
+     * Changes the password of the signed-in user after re-checking the current one.
+     */
     public AuthResult changePasswordForCurrentUser(String oldPassword, String newPassword) {
         if (currentUser == null) return AuthResult.fail("No active session.");
         if (!PasswordHasher.verify(oldPassword, currentUser.getSalt(), currentUser.getPasswordHash())) {

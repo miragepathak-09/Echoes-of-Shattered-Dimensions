@@ -55,6 +55,7 @@ public class GameSettings {
         return 0.75 + (movementSpeedPercent / 100.0) * 0.45;
     }
 
+    /** Music gain is the product of master and music volumes, or zero when muted. */
     public float getEffectiveMusicGain() {
         if (muted) return 0f;
         return (masterVolumePercent / 100f) * (musicVolumePercent / 100f);

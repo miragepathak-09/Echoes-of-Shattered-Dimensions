@@ -199,8 +199,9 @@ public class ProgressionController {
             return all;
         }
         List<LeaderboardEntry> filtered = new ArrayList<>();
+        String normalizedFilter = filterLevelId.trim();
         for (LeaderboardEntry e : all) {
-            if (filterLevelId.equalsIgnoreCase(e.getLevelId())) {
+            if (e.getLevelId() != null && normalizedFilter.equalsIgnoreCase(e.getLevelId().trim())) {
                 filtered.add(e);
             }
         }

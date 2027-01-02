@@ -5,6 +5,7 @@ package controller;
 import dao.PersistenceRepository;
 import model.UserAccount;
 
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -52,7 +53,7 @@ public class AuthController {
             String confirmPassword,
             String securityQuestion,
             String securityAnswer) {
-        String cleanEmail = email == null ? "" : email.trim().toLowerCase();
+        String cleanEmail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
         if (cleanEmail.isEmpty() || !EMAIL_PATTERN.matcher(cleanEmail).matches()) {
             return AuthResult.fail("Enter a valid email address.");
         }

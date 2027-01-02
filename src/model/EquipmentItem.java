@@ -1,5 +1,7 @@
 package model;
 
+// Represents an equippable item and the stats it contributes.
+
 import java.awt.Color;
 
 public enum EquipmentItem {

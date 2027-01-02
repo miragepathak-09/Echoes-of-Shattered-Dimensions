@@ -20,6 +20,11 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Central dark-fantasy theme for the Swing UI: colour constants, fallback-aware
+ * font families and shared component styling helpers used across every panel
+ * so buttons, inputs, sliders and cards look consistent.
+ */
 public final class ThemePalette {
     public static final Color BG_OBSIDIAN = new Color(9, 8, 12);
     public static final Color PANEL_DARK = new Color(15, 13, 20);

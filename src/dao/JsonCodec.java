@@ -5,9 +5,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Minimal, dependency-free JSON writer and parser used by the JSON persistence layer.
+ * <p>
+ * Supports the subset of JSON the game needs: objects ({@link Map}), arrays
+ * ({@link Iterable}), strings, numbers, booleans and null. Output is pretty-printed
+ * with two-space indentation so the files under {@code data/} stay human-readable.
+ */
 public final class JsonCodec {
 
     private JsonCodec() {}
+
+    /**
+     * Serializes a Java value (map, list, string, number, boolean or null) to JSON text.
+     */
 
     public static String stringify(Object value) {
         StringBuilder sb = new StringBuilder();
@@ -61,6 +72,10 @@ public final class JsonCodec {
         }
     }
 
+    /**
+     * Writes a string literal, escaping quotes, backslashes and control characters
+     * so the produced JSON stays valid even for arbitrary user-entered text.
+     */
     private static void writeString(String s, StringBuilder sb) {
         sb.append('"');
         for (int i = 0; i < s.length(); i++) {
@@ -89,6 +104,13 @@ public final class JsonCodec {
         for (int i = 0; i < count; i++) sb.append(' ');
     }
 
+    /**
+     * Parses JSON text into plain Java objects: objects become {@link LinkedHashMap},
+     * arrays become {@link ArrayList}, and numbers become {@link Integer}, {@link Long}
+     * or {@link Double} depending on size and decimal content.
+     *
+     * @throws IllegalArgumentException when the input is empty or malformed
+     */
     public static Object parse(String json) {
         if (json == null || json.isBlank()) {
             throw new IllegalArgumentException("Empty JSON input");
@@ -243,6 +265,8 @@ public final class JsonCodec {
                     break;
                 }
             }
+            // Integral values are narrowed to int when they fit so callers get the
+            // most convenient boxed type without an extra cast.
             String num = s.substring(start, pos);
             if (num.contains(".") || num.contains("e") || num.contains("E")) {
                 return Double.parseDouble(num);

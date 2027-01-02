@@ -9,6 +9,13 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
+/**
+ * A timed, area-based combat hazard spawned by enemy attacks.
+ * Every zone runs through two phases: a non-damaging telegraph window that
+ * warns the player, followed by a short active window where the hit lands at
+ * most once per zone. The {@link Kind} enum selects the visual/behavioural
+ * variant and the static factory methods configure each variant's defaults.
+ */
 public class HazardZone extends GameEntity {
     public enum Kind { SHOCKWAVE, EXPLOSION, BEAM, SINGULARITY, CHAIN_BAND, METEOR, CUBE_FALL }
 

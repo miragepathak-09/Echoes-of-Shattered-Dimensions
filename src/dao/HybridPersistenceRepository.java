@@ -12,6 +12,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+/**
+ * Local-first repository that combines JSON files with MySQL.
+ * <p>
+ * Reads check the JSON cache first and only query MySQL when the cache misses,
+ * copying any remote rows back into JSON so future reads stay fast and offline
+ * play keeps working. Writes always hit JSON and, when MySQL is reachable, the
+ * database as well so both stores stay in sync.
+ */
 public class HybridPersistenceRepository implements PersistenceRepository {
     private final JsonPersistenceRepository jsonRepo;
     private final MySqlPersistenceRepository mysqlRepo;
@@ -23,6 +31,9 @@ public class HybridPersistenceRepository implements PersistenceRepository {
         this.mysqlRepo = new MySqlPersistenceRepository(dbConfig);
     }
 
+    /**
+     * Reports whether the MySQL side is currently reachable; useful for UI status hints.
+     */
     public boolean isMysqlActive() {
         return dbConfig.isMysqlAvailable();
     }
@@ -51,6 +62,10 @@ public class HybridPersistenceRepository implements PersistenceRepository {
         return Optional.empty();
     }
 
+    /**
+     * Merges local and remote user lists, de-duplicating by user id and caching
+     * any MySQL-only accounts locally.
+     */
     @Override
     public List<UserAccount> findAllUsers() {
         List<UserAccount> out = new ArrayList<>(jsonRepo.findAllUsers());
@@ -85,6 +100,10 @@ public class HybridPersistenceRepository implements PersistenceRepository {
         }
     }
 
+    /**
+     * Loads progress from the JSON cache when present, otherwise hydrates it from
+     * MySQL and mirrors the result back to disk.
+     */
     @Override
     public PlayerProgress loadProgress(String userId) {
         if (jsonRepo.hasProgress(userId)) {

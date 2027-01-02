@@ -40,8 +40,7 @@ MySQL connection values can be set in NetBeans under **Project Properties → Ru
 -Dechoes.db.user=...
 -Dechoes.db.pass=...
 ```
-
-Keep private database credentials out of Git.
+The credentials are kept private.
 
 ## Source layout
 

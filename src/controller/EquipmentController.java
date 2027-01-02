@@ -1,5 +1,7 @@
 package controller;
 
+// Applies equipment selections to the player loadout.
+
 import dao.PersistenceRepository;
 import model.EquipmentItem;
 import model.EquipmentLoadout;

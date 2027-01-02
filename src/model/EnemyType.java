@@ -136,6 +136,7 @@ public enum EnemyType {
     public boolean isRanged() { return false; }
     public int getArmorValue() { return elite ? 2 : 0; }
 
+    /** True for archetypes whose rig is drawn with a cape-like cloak layer. */
     public boolean hasCloak() {
         return weapon == FighterArt.Weapon.SPEAR || weapon == FighterArt.Weapon.GLAIVE
                 || this == CRIMSON_GUARD || this == MIRROR_ECHO || this == CHAIN_EXECUTIONER;

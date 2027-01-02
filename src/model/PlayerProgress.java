@@ -1,5 +1,7 @@
 package model;
 
+// Stores campaign completion and run statistics for a player.
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;

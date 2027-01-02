@@ -261,6 +261,7 @@ public class PlayerProgress {
     public void setXp(int xp) { this.xp = Math.max(0, xp); }
     public int getWarriorLevel() { return warriorLevel; }
     public void setWarriorLevel(int warriorLevel) { this.warriorLevel = Math.max(1, warriorLevel); }
+    public int getXpToNextLevel() { return Math.max(0, warriorLevel * 100 - xp); }
 
     public int getSkillPoints() { return skillPoints; }
     public void setSkillPoints(int skillPoints) { this.skillPoints = Math.max(0, skillPoints); }

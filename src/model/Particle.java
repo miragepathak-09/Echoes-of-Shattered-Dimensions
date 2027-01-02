@@ -37,6 +37,7 @@ public class Particle {
     }
 
     public void render(Graphics2D g2) {
+        if (life <= 0 || maxLife <= 0) return;
         int alpha = (int) Math.max(0, Math.min(255, (life / maxLife) * 230));
         if (alpha <= 2) return;
         g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha));

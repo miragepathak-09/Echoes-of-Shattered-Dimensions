@@ -193,16 +193,19 @@ public class ProgressionController {
     }
 
     public List<LeaderboardEntry> getLeaderboard(String filterLevelId) {
-        List<LeaderboardEntry> all = repository.loadLeaderboard();
+        List<LeaderboardEntry> all = new ArrayList<>(repository.loadLeaderboard());
         if (filterLevelId == null || filterLevelId.isBlank() || "ALL".equalsIgnoreCase(filterLevelId)) {
+            all.sort(null);
             return all;
         }
         List<LeaderboardEntry> filtered = new ArrayList<>();
+        String normalizedFilter = filterLevelId.trim();
         for (LeaderboardEntry e : all) {
-            if (filterLevelId.equalsIgnoreCase(e.getLevelId())) {
+            if (e.getLevelId() != null && normalizedFilter.equalsIgnoreCase(e.getLevelId().trim())) {
                 filtered.add(e);
             }
         }
+        filtered.sort(null);
         return filtered;
     }
 

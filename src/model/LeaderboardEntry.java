@@ -84,8 +84,13 @@ public class LeaderboardEntry implements Comparable<LeaderboardEntry> {
 
     @Override
     public int compareTo(LeaderboardEntry other) {
+        if (other == null) return -1;
         int scoreCmp = Integer.compare(other.score, this.score);
         if (scoreCmp != 0) return scoreCmp;
-        return Double.compare(this.completionTimeSeconds, other.completionTimeSeconds);
+        int timeCmp = Double.compare(this.completionTimeSeconds, other.completionTimeSeconds);
+        if (timeCmp != 0) return timeCmp;
+        int nameCmp = String.valueOf(username).compareToIgnoreCase(String.valueOf(other.username));
+        if (nameCmp != 0) return nameCmp;
+        return String.valueOf(entryId).compareTo(String.valueOf(other.entryId));
     }
 }

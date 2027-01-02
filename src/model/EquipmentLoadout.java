@@ -163,7 +163,11 @@ public class EquipmentLoadout {
         unlockedWeapons.add(WeaponStyle.TWIN_CURVED.name());
         if (names != null) {
             for (String s : names) {
-                if (s != null && !s.isBlank()) unlockedWeapons.add(s.trim());
+                if (s != null && !s.isBlank()) {
+                    try {
+                        unlockedWeapons.add(WeaponStyle.valueOf(s.trim()).name());
+                    } catch (IllegalArgumentException ignored) { }
+                }
             }
         }
     }
@@ -175,7 +179,11 @@ public class EquipmentLoadout {
         }
         if (names != null) {
             for (String s : names) {
-                if (s != null && !s.isBlank()) unlockedGear.add(s.trim());
+                if (s != null && !s.isBlank()) {
+                    try {
+                        unlockedGear.add(EquipmentItem.valueOf(s.trim()).name());
+                    } catch (IllegalArgumentException ignored) { }
+                }
             }
         }
     }

@@ -43,6 +43,15 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Self-contained regression suite for Echoes of Shattered Dimensions.
+ * <p>
+ * Runs entirely headless (no window required) against temporary JSON storage and
+ * exercises every subsystem: auth and lockout, progression, level catalog, player
+ * combat, enemy AI, bosses, hazards, projectiles, collision, the headless engine
+ * flow, persistence resilience, leaderboard ranking and all nine development phases.
+ * Exits with status 1 if any check fails so it can gate CI.
+ */
 public class EchoesTestSuite {
     private static final double FLOOR = GameLimits.FLOOR_Y;
     private static final Color RIFT = new Color(240, 140, 90);
@@ -50,6 +59,10 @@ public class EchoesTestSuite {
     private static int passed = 0;
     private static int failed = 0;
 
+    /**
+     * Entry point: prepares a temp data directory, runs every test group in order
+     * and prints a pass/fail summary before cleaning up.
+     */
     public static void main(String[] args) throws Exception {
         System.out.println("=== Echoes of Shattered Dimensions — Automated Test Suite ===");
         Path tempDir = Files.createTempDirectory("echoes_test_");
@@ -96,6 +109,7 @@ public class EchoesTestSuite {
         }
     }
 
+    /** Verifies unique salts, SHA-256 hash length and password verification. */
     private static void testPasswordHashingAndSalting() {
         String s1 = PasswordHasher.generateSalt();
         String s2 = PasswordHasher.generateSalt();
@@ -109,6 +123,7 @@ public class EchoesTestSuite {
         check("Verify fails for wrong password", !PasswordHasher.verify("WrongPass", s1, h1));
     }
 
+    /** Covers registration validation, duplicate checks, 5-attempt lockout and recovery. */
     private static void testRegistrationLoginLockoutAndRecovery(Path tempDir) {
         JsonPersistenceRepository repo = new JsonPersistenceRepository(tempDir.resolve("auth"));
         AuthController auth = new AuthController(repo);
@@ -158,6 +173,7 @@ public class EchoesTestSuite {
         auth.logout();
     }
 
+    /** Ensures levels unlock strictly in campaign order as previous ones complete. */
     private static void testProgressionUnlockOrder(Path tempDir) {
         JsonPersistenceRepository repo = new JsonPersistenceRepository(tempDir.resolve("prog"));
         AuthController auth = new AuthController(repo);
@@ -192,6 +208,7 @@ public class EchoesTestSuite {
         check("Seals broken caps at four", p.getSealsBrokenCount() == 4);
     }
 
+    /** Checks the campaign catalog exposes the expected bosses in order. */
     private static void testCampaignCatalogBossesAndOrder(Path tempDir) {
         ProgressionController prog = new ProgressionController(new JsonPersistenceRepository(tempDir.resolve("catalog")));
         List<LevelDefinition> ordered = prog.getAllLevelsInDisplayOrder();
@@ -206,6 +223,7 @@ public class EchoesTestSuite {
         check("Each level lists objectives", ordered.stream().allMatch(d -> !d.getObjectives().isEmpty()));
     }
 
+    /** Validates each arena layout's spawn points and bounds. */
     private static void testArenaLevelLayouts() {
         String[] ids = {"LEVEL_1", "LEVEL_2", "LEVEL_4", "LEVEL_3"};
         Class<?>[] bossTypes = {DrakthorBoss.class, VyrakBoss.class, MalgravenBoss.class, XerathulBoss.class};
@@ -228,6 +246,7 @@ public class EchoesTestSuite {
         }
     }
 
+    /** Verifies horizontal movement, jumping, double jump and backstep behaviour. */
     private static void testPlayerMovementJumpAndBackstep() {
         PlayerEntity p = new PlayerEntity(300, FLOOR);
         p.setLevelEvolutionId("LEVEL_2");
@@ -258,6 +277,7 @@ public class EchoesTestSuite {
         check("Backstep returns after cooldown", b.triggerBackstep());
     }
 
+    /** Confirms dash grants invulnerability frames and respects its cooldown. */
     private static void testDashIFramesAndCooldown() {
         PlayerEntity p = new PlayerEntity(400, FLOOR);
         p.setAimAngle(0.0);
@@ -277,6 +297,7 @@ public class EchoesTestSuite {
         check("Dash returns after cooldown", p.triggerDash(-1, 0) && p.getDashCooldownRatio() < 1.0);
     }
 
+    /** Checks the three-step light combo advances, resets and emits slash waves. */
     private static void testLightComboChainAndWaves() {
         PlayerEntity p = new PlayerEntity(400, FLOOR);
         p.setGrounded(true);
@@ -317,6 +338,7 @@ public class EchoesTestSuite {
                 p.getAttackPhase() == PlayerEntity.AttackPhase.WINDUP && p.getComboStep() == 0);
     }
 
+    /** Confirms the heavy attack deals higher damage and poise damage. */
     private static void testHeavyAttack() {
         PlayerEntity p = new PlayerEntity(400, FLOOR);
         p.setGrounded(true);
@@ -339,6 +361,7 @@ public class EchoesTestSuite {
         check("Heavy cannot start while airborne", air.getAttackPhase() == PlayerEntity.AttackPhase.NONE);
     }
 
+    /** Ensures the air dive can only be used once per airborne period. */
     private static void testAirDiveOncePerAirborne() {
         PlayerEntity air = new PlayerEntity(400, FLOOR);
         air.setY(380);
@@ -362,6 +385,7 @@ public class EchoesTestSuite {
                 && air.getAttackKind() == PlayerEntity.AttackKind.LIGHT);
     }
 
+    /** Validates the strike hitbox geometry against in-arc and out-of-arc targets. */
     private static void testPlayerStrikeArc() {
         PlayerEntity p = new PlayerEntity(400, FLOOR);
         p.setAimAngle(0.0);
@@ -374,6 +398,7 @@ public class EchoesTestSuite {
         check("Strike ignores a null payload", !p.strikeHits(null, 470, FLOOR));
     }
 
+    /** Tests guard damage reduction, chip damage, parry windows and movement pinning. */
     private static void testGuardChipParryAndMovementPin() {
         PlayerEntity p = new PlayerEntity(400, FLOOR);
         p.setGrounded(true);
@@ -424,6 +449,7 @@ public class EchoesTestSuite {
         return p.getAttackPhase() == PlayerEntity.AttackPhase.NONE;
     }
 
+    /** Verifies relic healing costs energy and obeys its cooldown. */
     private static void testRelicHealCostAndCooldown() {
         PlayerEntity p = new PlayerEntity(400, FLOOR);
         p.takeDamage(60);
@@ -441,6 +467,7 @@ public class EchoesTestSuite {
         check("Relic is locked while guarding", !p.canUseRelic());
     }
 
+    /** Covers basic enemy AI movement, attacks and hit result classification. */
     private static void testEnemyBehaviourAndHitResults() {
         PlayerEntity player = new PlayerEntity(400, FLOOR);
         EnemyEntity e = new EnemyEntity(EnemyType.ASHEN_PENITENT, 520, FLOOR);
@@ -486,6 +513,7 @@ public class EchoesTestSuite {
                 parried.getState() == EnemyEntity.State.HITSTUN && parried.isStaggeredState());
     }
 
+    /** Tests reactive enemy blocking and guard-break behaviour. */
     private static void testEnemyReactiveBlockAndGuardBreak() {
         boolean sawBlock = false;
         boolean lightBlocked = false;
@@ -514,6 +542,7 @@ public class EchoesTestSuite {
         check("Heavy or finisher strikes shatter a raised guard", heavyBroke);
     }
 
+    /** Checks the boss roster and that each boss can complete attack cycles. */
     private static void testBossRosterAndAttackCycles() {
         BossEntity[] bosses = {
             new DrakthorBoss(1010, FLOOR), new VyrakBoss(1010, FLOOR),
@@ -554,6 +583,7 @@ public class EchoesTestSuite {
         }
     }
 
+    /** Verifies boss phase transitions and the defeat/death sequence. */
     private static void testBossPhaseShiftsAndDefeat() {
         BossEntity[] bosses = {
             new DrakthorBoss(1010, FLOOR), new VyrakBoss(1010, FLOOR),
@@ -595,6 +625,7 @@ public class EchoesTestSuite {
         }
     }
 
+    /** Checks boss strike arcs hit the player only within reach and angle. */
     private static void testBossStrikeArc() {
         BossEntity boss = new DrakthorBoss(800, FLOOR);
         boss.beginCombat();
@@ -605,6 +636,7 @@ public class EchoesTestSuite {
         check("Null boss strike never connects", !boss.strikeHits(null, 900, FLOOR));
     }
 
+    /** Walks a hazard through its telegraph, active and expiry lifecycle. */
     private static void testHazardZoneLifecycle() {
         HazardZone boom = HazardZone.explosion(500, FLOOR, 64, 18, 0.4, RIFT);
         check("Explosion starts as a telegraph", boom.isTelegraphing() && !boom.isDangerous() && !boom.isFinished());
@@ -649,6 +681,7 @@ public class EchoesTestSuite {
                 && meteor.isTelegraphing() && meteor.intersectsPlayer(600, FLOOR, 76));
     }
 
+    /** Checks projectile travel, lifetime and impact damage. */
     private static void testProjectileLifecycle() {
         Projectile p = new Projectile(400, 500, 560, 0, 8, true, RIFT, 17,
                 Projectile.Kind.CRESCENT, 0.5, 0.0, 4.0);
@@ -668,6 +701,7 @@ public class EchoesTestSuite {
         check("Default projectile kind is orb", orb.getKind() == Projectile.Kind.ORB);
     }
 
+    /** Exercises the collision helper predicates used by combat resolution. */
     private static void testCollisionHelpers() {
         check("Clamp keeps fighters in the arena", CollisionSystem.clampX(-50) == GameLimits.MIN_X
                 && CollisionSystem.clampX(9999) == GameLimits.MAX_X && CollisionSystem.clampX(500) == 500);
@@ -681,6 +715,7 @@ public class EchoesTestSuite {
                         && !CollisionSystem.withinArc(0, 0, 100, 0, 0.8, 300, 0));
     }
 
+    /** Drives a full headless engine run and confirms victory callbacks fire. */
     private static void testGameEngineHeadlessFlow() {
         final int[] victory = {0};
         final int[] defeat = {0};
@@ -742,6 +777,7 @@ public class EchoesTestSuite {
         engine.setMoveKey('A', false);
     }
 
+    /** Confirms corrupt JSON files are ignored rather than crashing persistence. */
     private static void testJsonCorruptFileResilience(Path tempDir) throws IOException {
         Path corruptDir = tempDir.resolve("corrupt");
         Files.createDirectories(corruptDir);
@@ -758,6 +794,7 @@ public class EchoesTestSuite {
         check("Missing settings returns valid defaults", s.getMovementSpeedPercent() == 70);
     }
 
+    /** Validates leaderboard ordering (score desc, time asc) and per-level filtering. */
     private static void testLeaderboardSortingAndFiltering(Path tempDir) {
         JsonPersistenceRepository repo = new JsonPersistenceRepository(tempDir.resolve("lb"));
         repo.addLeaderboardEntry(new LeaderboardEntry("1", "u1", "Sabal", "LEVEL_1", "ANCIENT DUNGEON", 1900, 120.0, 0, 1));
@@ -771,6 +808,7 @@ public class EchoesTestSuite {
         check("Leaderboard filters by levelId", lvl2.size() == 1 && "Krishna".equals(lvl2.get(0).getUsername()));
     }
 
+    /** Ensures the packaged reference art assets can be loaded from the classpath. */
     private static void testReferenceArtAssetsLoad() {
         String[] keys = {"l1", "l2", "l4", "l3"};
         String[] prefixes = {"bg_", "card_", "sigil_", "portrait_", "hero_front_", "hero_side_", "blade_"};
@@ -794,6 +832,7 @@ public class EchoesTestSuite {
         }
     }
 
+    /** Checks directional attacks and per-weapon strike properties. */
     private static void testDirectionalCombatAndWeapons() {
         PlayerEntity p = new PlayerEntity(500, FLOOR);
         p.setAimAngle(0.0);
@@ -839,6 +878,7 @@ public class EchoesTestSuite {
         check("Player supports victory animation state", p.getAnimationState() == PlayerEntity.AnimationState.VICTORY);
     }
 
+    /** Phase 1: verifies protagonist animation clips and state transitions. */
     private static void testProtagonistPhase1Animations() {
         PlayerEntity p = new PlayerEntity(400, FLOOR);
         BufferedImage canvas = new BufferedImage(320, 320, BufferedImage.TYPE_INT_ARGB);
@@ -908,6 +948,7 @@ public class EchoesTestSuite {
         g.dispose();
     }
 
+    /** Phase 2: verifies combat mechanics and the duel arena mode. */
     private static void testPhase2CombatAndDuelArena() {
         PlayerEntity p = new PlayerEntity(400, FLOOR);
         check("Hero base speed boosted for snappy combat", p.getSpeed() >= 380.0);
@@ -959,6 +1000,7 @@ public class EchoesTestSuite {
         check("1v1 duel resolves victory with zero extra minions", duel.isRunEnded() && duelWin[0] == 1);
     }
 
+    /** Phase 3: verifies intelligent enemy AI and the one-on-one duel flow. */
     private static void testPhase3IntelligentEnemyAiAndOneOnOne() {
         PlayerEntity hero = new PlayerEntity(400, FLOOR);
         check("Hero base movement speed is very fast", hero.getSpeed() >= 540.0);
@@ -1025,6 +1067,7 @@ public class EchoesTestSuite {
         check("Render pipeline stays fast per frame (" + String.format("%.2fms", msPerFrame) + ")", msPerFrame < 45.0);
     }
 
+    /** Phase 4: verifies weapons, equipment bonuses and armory persistence. */
     private static void testPhase4WeaponsEquipmentAndArmory(Path tempDir) {
         check("All 9 weapon styles including Legendary are defined", WeaponStyle.values().length == 9
                 && WeaponStyle.ASTRAL_GREATSWORD.isLegendary());
@@ -1171,6 +1214,7 @@ public class EchoesTestSuite {
         EquipmentController.clearSession();
     }
 
+    /** Phases 5-9: verifies boss encounters, camera behaviour and progression flow. */
     private static void testPhases5To9BossCameraAndProgression(Path tempDir) {
         PlayerEntity hero = new PlayerEntity(500, FLOOR);
         BossEntity drak = new DrakthorBoss(640, FLOOR);
@@ -1221,6 +1265,7 @@ public class EchoesTestSuite {
         EquipmentController.clearSession();
     }
 
+    /** Verifies facing/direction shifts and the extra skill abilities (blink, rage, kunai). */
     private static void testBothDirectionsShiftAndExtraAbilities() {
         GameEngine engine = new GameEngine(null, null);
         engine.startDuel(EnemyType.CRIMSON_GUARD, EnemyEntity.AIDifficulty.EASY, new GameSettings());
@@ -1282,6 +1327,7 @@ public class EchoesTestSuite {
         engine.handleKeyDispatch(KeyEvent.VK_TAB, false);
     }
 
+    /** Advances a player by fixed small time steps while holding a horizontal move direction. */
     private static void stepPlayer(PlayerEntity p, double seconds, double moveX) {
         double remaining = seconds;
         while (remaining > 1e-9) {
@@ -1291,6 +1337,7 @@ public class EchoesTestSuite {
         }
     }
 
+    /** Records a single assertion result and prints PASS/FAIL for the named check. */
     private static void check(String name, boolean condition) {
         if (condition) {
             passed++;
@@ -1301,6 +1348,7 @@ public class EchoesTestSuite {
         }
     }
 
+    /** Best-effort recursive deletion of the temporary test workspace. */
     private static void deleteDirQuietly(Path dir) {
         try (var walk = Files.walk(dir)) {
             walk.sorted(Comparator.reverseOrder()).forEach(p -> {

@@ -92,6 +92,7 @@ public class HazardZone extends GameEntity {
         this.impactLift = impactLift;
     }
 
+    /** Creates a ground-travelling shockwave moving horizontally at the given speed. */
     public static HazardZone shockwave(double x, double floorY, double dirX, double speed, int damage, Color color) {
         return new HazardZone(Kind.SHOCKWAVE, x, floorY, dirX * speed, damage, 46, 58, 0.0, 2.4, color);
     }

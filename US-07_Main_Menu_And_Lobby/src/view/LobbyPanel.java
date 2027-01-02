@@ -11,6 +11,11 @@ import javax.swing.ImageIcon;
 import java.awt.Font;
 import java.awt.Image;
 
+/**
+ * Main menu / lobby screen for US-07. Displays the player's identity and
+ * campaign progress, and forwards every menu action to its {@link Listener}
+ * so the screen controller can drive navigation.
+ */
 public class LobbyPanel extends javax.swing.JPanel {
     public interface Listener {
         void onContinueDescent();
@@ -62,6 +67,10 @@ public class LobbyPanel extends javax.swing.JPanel {
         ThemePalette.styleSecondaryButton(profileQuickButton);
     }
 
+    /**
+     * Re-populates the lobby from the logged-in user's state: name and rank,
+     * recommended next level, campaign completion, portrait and mute state.
+     */
     public void refreshData(
             UserAccount user,
             PlayerProgress progress,

@@ -3,6 +3,10 @@ package view;
 import java.awt.CardLayout;
 import javax.swing.JPanel;
 
+/**
+ * Top-level application window. Hosts all screens inside a CardLayout
+ * container, so navigation is simply swapping the visible card by name.
+ */
 public class MainFrame extends javax.swing.JFrame {
 
     public MainFrame() {
@@ -14,6 +18,7 @@ public class MainFrame extends javax.swing.JFrame {
         cardContainerPanel.add(panel, name);
     }
 
+    /** Shows the screen registered under {@code name} and forces a repaint. */
     public void showScreen(String name) {
         CardLayout cl = (CardLayout) cardContainerPanel.getLayout();
         cl.show(cardContainerPanel, name);

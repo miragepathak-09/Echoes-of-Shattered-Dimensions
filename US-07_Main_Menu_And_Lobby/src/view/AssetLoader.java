@@ -8,6 +8,12 @@ import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Loads and caches background, vista and portrait images for the lobby and
+ * menu screens. Images are resolved from the classpath first and then from
+ * the local {@code src/images} folder, so the UI degrades gracefully when an
+ * asset is missing.
+ */
 public final class AssetLoader {
     private static final Map<String, BufferedImage> CACHE = new ConcurrentHashMap<>();
 
@@ -28,6 +34,10 @@ public final class AssetLoader {
         };
     }
 
+    /**
+     * Reads an image by filename, trying the classpath resource first and
+     * falling back to the development-tree {@code src/images} path.
+     */
     private static BufferedImage loadInternal(String filename) {
         try (InputStream is = AssetLoader.class.getResourceAsStream("/images/" + filename)) {
             if (is != null) {

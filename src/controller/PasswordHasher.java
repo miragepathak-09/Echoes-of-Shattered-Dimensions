@@ -46,6 +46,10 @@ public final class PasswordHasher {
         }
     }
 
+    /**
+     * Checks a candidate value against a stored hash. The digest comparison is
+     * performed with {@link MessageDigest#isEqual} to stay constant-time.
+     */
     public static boolean verify(String rawValue, String salt, String expectedHash) {
         if (rawValue == null || salt == null || expectedHash == null) return false;
         String computed = hash(rawValue, salt);

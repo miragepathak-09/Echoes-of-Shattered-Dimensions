@@ -291,6 +291,7 @@ public class ScreenController {
         lobbyPanel.refreshData(authController.getCurrentUser(), currentProgress, currentSettings, progressionController);
     }
 
+    /** Switches to the game card and starts the given level with current settings. */
     private void launchLevel(LevelDefinition level) {
         if (level == null) return;
         mainFrame.showScreen(CARD_GAME);

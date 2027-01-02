@@ -16,6 +16,12 @@ import view.ProfileLeaderboardPanel;
 import view.RegisterRecoveryPanel;
 import view.SettingsPanel;
 
+/**
+ * Application-wide coordinator for US-07 (Main Menu and Lobby).
+ * Owns the shared services (persistence, auth, progression, audio) and every
+ * screen instance, wiring each screen's listener to navigation callbacks and
+ * switching the visible card on {@link MainFrame}.
+ */
 public class ScreenController {
     private static final String CARD_LOGIN = "LOGIN";
     private static final String CARD_REGISTER = "REGISTER";
@@ -176,6 +182,7 @@ public class ScreenController {
 
             @Override
             public void onProceedNextLevel(LevelDefinition completedLevel) {
+                // Fixed campaign ordering; the final level routes back to the ending.
                 String nextId = switch (completedLevel.getLevelId()) {
                     case "LEVEL_1" -> "LEVEL_2";
                     case "LEVEL_2" -> "LEVEL_4";

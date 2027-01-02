@@ -19,6 +19,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * JDBC-backed implementation of {@link PersistenceRepository}.
+ * <p>
+ * Every statement uses {@link PreparedStatement} parameters to avoid SQL injection,
+ * and writes rely on MySQL's {@code ON DUPLICATE KEY UPDATE} for upserts. If any
+ * query fails, {@link DatabaseConfig#markMysqlUnavailable()} flips the shared flag
+ * so the rest of the session degrades gracefully to local JSON persistence.
+ */
 public class MySqlPersistenceRepository implements PersistenceRepository {
     private final DatabaseConfig dbConfig;
 
@@ -134,6 +142,11 @@ public class MySqlPersistenceRepository implements PersistenceRepository {
         return fetchProgress(userId).orElseGet(() -> new PlayerProgress(userId));
     }
 
+    /**
+     * Fetches a progress row and maps it back into a {@link PlayerProgress}.
+     * Returns an empty optional when MySQL is unavailable or the user has no row,
+     * which lets the hybrid repository fall back to JSON data.
+     */
     public Optional<PlayerProgress> fetchProgress(String userId) {
         if (!dbConfig.isMysqlAvailable() || userId == null) return Optional.empty();
         String sql = "SELECT * FROM player_progress WHERE user_id = ? LIMIT 1";
@@ -388,6 +401,10 @@ public class MySqlPersistenceRepository implements PersistenceRepository {
     @Override
     public void setRememberedUsername(String username) { }
 
+    /**
+     * Converts a JDBC {@link ResultSet} row into a {@link UserAccount} model.
+     * Column names match the schema in {@code schema.sql} and {@link DatabaseConfig}.
+     */
     private static UserAccount mapUser(ResultSet rs) throws SQLException {
         UserAccount u = new UserAccount();
         u.setUserId(rs.getString("user_id"));
@@ -434,6 +451,10 @@ public class MySqlPersistenceRepository implements PersistenceRepository {
         return out;
     }
 
+    /**
+     * Parses a JSON array column into a list of strings, tolerating null or corrupt
+     * content by returning an empty list instead of throwing.
+     */
     private static List<String> parseStringList(Object raw) {
         List<String> out = new ArrayList<>();
         if (raw == null) return out;

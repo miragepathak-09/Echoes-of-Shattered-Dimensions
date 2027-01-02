@@ -52,7 +52,7 @@ public class Projectile extends GameEntity {
         this.fromPlayer = fromPlayer;
         this.coreColor = coreColor != null ? coreColor : new Color(220, 80, 80);
         this.kind = kind != null ? kind : Kind.ORB;
-        this.lifeSeconds = Math.max(0.15, lifeSeconds);
+        this.lifeSeconds = Double.isFinite(lifeSeconds) ? Math.max(0.15, lifeSeconds) : 2.6;
         this.rotation = rotation;
         this.spin = spin;
     }
@@ -64,7 +64,7 @@ public class Projectile extends GameEntity {
 
     @Override
     public void update(double dt) {
-        if (!isActive()) return;
+        if (!isActive() || !Double.isFinite(dt) || dt <= 0) return;
         setX(getX() + getVx() * dt);
         setY(getY() + getVy() * dt);
         rotation += spin * dt;

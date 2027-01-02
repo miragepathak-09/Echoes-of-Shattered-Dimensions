@@ -1,5 +1,7 @@
 package model;
 
+// Represents a short-lived visual effect particle.
+
 import java.awt.Color;
 import java.awt.Graphics2D;
 

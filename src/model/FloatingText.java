@@ -4,6 +4,11 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 
+/**
+ * Short-lived rising text used for floating combat feedback such as
+ * damage numbers and score popups. It fades out over its lifetime and is
+ * removed once {@link #update(double)} returns false.
+ */
 public class FloatingText {
     private static final Font FONT = new Font("SansSerif", Font.BOLD, 13);
     private double x;
@@ -20,12 +25,14 @@ public class FloatingText {
         this.color = color;
     }
 
+    /** Advances the drift and lifetime; returns whether the text should keep rendering. */
     public boolean update(double dt) {
         y -= 34.0 * dt;
         life -= dt;
         return life > 0;
     }
 
+    /** Draws the text with alpha proportional to its remaining lifetime. */
     public void render(Graphics2D g2) {
         int alpha = (int) Math.max(0, Math.min(255, (life / maxLife) * 255));
         g2.setFont(FONT);

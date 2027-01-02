@@ -1,5 +1,7 @@
 package model;
 
+// Captures score and run details shown on the leaderboard.
+
 import java.time.Instant;
 
 public class LeaderboardEntry implements Comparable<LeaderboardEntry> {

@@ -1,5 +1,7 @@
 package controller;
 
+// Keeps campaign progression and player records in sync with persisted data.
+
 import dao.PersistenceRepository;
 import model.GameSettings;
 import model.LeaderboardEntry;

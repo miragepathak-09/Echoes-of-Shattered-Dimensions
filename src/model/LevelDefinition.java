@@ -46,7 +46,7 @@ public class LevelDefinition {
         this.difficultyLabel = difficultyLabel;
         this.loreDescription = loreDescription;
         this.bossName = bossName;
-        this.objectives = List.copyOf(objectives);
+        this.objectives = objectives == null ? List.of() : List.copyOf(objectives);
         this.theme = theme;
         this.hiddenByDefault = hiddenByDefault;
         this.displayOrder = displayOrder;

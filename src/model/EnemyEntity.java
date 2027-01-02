@@ -14,6 +14,14 @@ import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.Random;
 
+/**
+ * Runtime enemy combatant driven by a small finite-state machine
+ * ({@link State}): entering, approaching, winding up, striking, recovering,
+ * blocking, hit-stun and death. Attack behaviour is shaped by the selected
+ * {@link AIDifficulty} profile (block/combo/dodge chances, teleport rate and
+ * speed/cooldown scaling) and by the visual palette pulled from its
+ * {@link EnemyType}.
+ */
 public class EnemyEntity extends Combatant {
     public enum State { ENTER, APPROACH, WINDUP, STRIKE, RECOVER, BLOCK, HITSTUN, DEAD }
     public enum AIDifficulty {

@@ -59,12 +59,24 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Central gameplay orchestrator for a single level run.
+ * <p>
+ * Owns the player, enemies, boss, projectiles, hazards and particles, advances them
+ * in {@link #update(double)} using a clamped delta time, and renders the whole scene
+ * (world, HUD, cinematics and armory overlays) in {@link #render(Graphics2D, int, int)}.
+ * A {@link Phase} state machine drives the flow intro -> enemy waves -> boss intro ->
+ * boss fight -> finisher -> victory/defeat delay, while {@link RunListener} reports
+ * final outcomes to the surrounding UI.
+ */
 public class GameEngine {
+    /** Callback implemented by the UI to react when a run ends. */
     public interface RunListener {
         void onLevelVictory(LevelDefinition level, int score, double elapsedSeconds);
         void onPlayerDefeated(LevelDefinition level, double elapsedSeconds);
     }
 
+    // High-level flow of a single run, from level intro through the end screens.
     private enum Phase { INTRO, VANGUARD, WAVE_CLEAR, BOSS_INTRO, BOSS, FINISHER, VICTORY_DELAY, DEFEAT_DELAY, ENDED }
 
     private static final class HitSpark {
@@ -256,6 +268,11 @@ public class GameEngine {
         installKeyDispatcher();
     }
 
+    /**
+     * Global keyboard hook that forwards key presses to {@link #handleKeyDispatch}
+     * while a level is active. A weak reference to the engine prevents the static
+     * focus manager from keeping disposed engines alive.
+     */
     private void installKeyDispatcher() {
         if (keyDispatcherInstalled || GraphicsEnvironment.isHeadless()) return;
         keyDispatcherInstalled = true;
@@ -273,6 +290,11 @@ public class GameEngine {
         });
     }
 
+    /**
+     * Maps raw key codes to gameplay actions: shift guards, E/R/F fire the three
+     * skills, J/K drive light and heavy attacks, and TAB/I toggles the armory.
+     * Returns true only for keys the engine fully consumes (TAB/I).
+     */
     public boolean handleKeyDispatch(int keyCode, boolean pressed) {
         if (level == null || runEnded || paused || isCinematicBusy()) return false;
         switch (keyCode) {
@@ -316,6 +338,11 @@ public class GameEngine {
         if (audio != null) audio.applySettings(this.settings);
     }
 
+    /**
+     * (Re)starts a run for the given level definition: builds the arena layout and
+     * boss, spawns the player with the active loadout and progression bonuses,
+     * clears every transient entity/input flag and resets the phase machine to INTRO.
+     */
     public void startLevel(LevelDefinition levelDef, GameSettings userSettings) {
         this.level = levelDef;
         this.settings = userSettings != null ? userSettings : new GameSettings();
@@ -684,6 +711,12 @@ public class GameEngine {
         return bossDeathCinematic && phase == Phase.VICTORY_DELAY;
     }
 
+    /**
+     * Advances the simulation by one frame. Delta time is clamped to {@link #MAX_DT}
+     * so a stalled frame cannot tunnel entities through hitboxes. Handles pause and
+     * armory freeze, hitstop, camera focus/zoom smoothing, the finisher cinematic
+     * fast-path, and finally updates every entity system and the phase flow.
+     */
     public void update(double rawDt) {
         if (rawDt <= 0 || paused || runEnded || level == null || player == null) return;
         double dt = Math.min(rawDt, MAX_DT);
@@ -1948,6 +1981,11 @@ public class GameEngine {
         };
     }
 
+    /**
+     * Draws the entire frame: world entities through the active camera, then HUD,
+     * boss cinematics, finisher overlays and dialogue on top, before presenting the
+     * off-screen buffer scaled to the target panel size.
+     */
     public void render(Graphics2D g2, int panelW, int panelH) {
         if (g2 == null || panelW <= 0 || panelH <= 0) return;
         if (level == null || player == null || stage == null) {

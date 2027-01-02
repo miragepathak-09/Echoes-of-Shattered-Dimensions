@@ -6,6 +6,17 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+/**
+ * Central MySQL connection configuration and one-time schema bootstrap.
+ * <p>
+ * Connection details default to a local {@code echoes_db} database and can be
+ * overridden with JVM system properties ({@code echoes.db.host}, {@code echoes.db.port},
+ * {@code echoes.db.name}, {@code echoes.db.user}, {@code echoes.db.pass}).
+ * <p>
+ * The JDBC URL uses very short connect/socket timeouts so an unavailable MySQL
+ * server does not stall startup; the first failed connection marks MySQL
+ * unavailable and the app continues with JSON persistence.
+ */
 public class DatabaseConfig {
     private static final String DEFAULT_HOST = "localhost";
     private static final String DEFAULT_PORT = "3306";
@@ -56,6 +67,11 @@ public class DatabaseConfig {
         return DriverManager.getConnection(getJdbcUrl(true), username, password);
     }
 
+    /**
+     * Lazily creates the database and all tables on first use, then applies
+     * additive column migrations. Synchronized so concurrent first connections
+     * do not race each other.
+     */
     private synchronized void ensureSchema() throws SQLException {
         if (schemaInitialized) return;
         try (Connection rootConn = DriverManager.getConnection(getJdbcUrl(false), username, password);
@@ -131,6 +147,10 @@ public class DatabaseConfig {
         }
     }
 
+    /**
+     * Forward-compatible migrations for databases created by older builds: each
+     * column is only added when {@code information_schema} reports it missing.
+     */
     private static void migrateSchema(Statement st) {
         addColumnIfMissing(st, "users", "email", "VARCHAR(160) NOT NULL DEFAULT ''");
         addColumnIfMissing(st, "player_progress", "xp", "INT NOT NULL DEFAULT 0");
@@ -144,6 +164,10 @@ public class DatabaseConfig {
         addColumnIfMissing(st, "player_progress", "loadout_json", "TEXT NULL");
     }
 
+    /**
+     * Adds a column if it does not already exist; failures are swallowed because
+     * a partially migrated schema should not prevent the game from starting.
+     */
     private static void addColumnIfMissing(Statement st, String table, String column, String definition) {
         try (ResultSet rs = st.executeQuery(
                 "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"

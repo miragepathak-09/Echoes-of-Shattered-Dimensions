@@ -1,5 +1,7 @@
 package controller;
 
+// Builds the arena layout and wave spawn data for a selected level.
+
 import model.BossEntity;
 import model.DrakthorBoss;
 import model.EnemyType;

@@ -12,8 +12,21 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
 
+/**
+ * Player-controlled hero: movement, jump/dash/backstep, guard and parry, the
+ * light/heavy/air attack state machine, relics and weapon/equipment bonuses.
+ * <p>
+ * The class extends {@link Combatant} for health/poise/knockback handling and
+ * delegates visuals to {@link ProtagonistAnimator} so gameplay timings stay
+ * independent from animation playback. Attacks follow a WINDUP -> ACTIVE ->
+ * RECOVERY phase progression; a {@link Strike} is only handed to the engine
+ * during the active window.
+ */
 public class PlayerEntity extends Combatant {
+    /** The three attack flavours; each has its own timing table and damage values. */
     public enum AttackKind { LIGHT, HEAVY, AIR }
+
+    /** Lifecycle of a single swing: idle, preparing, damaging, or cooling down. */
     public enum AttackPhase { NONE, WINDUP, ACTIVE, RECOVERY }
     public enum AnimationState { IDLE, RUN, JUMP, FALL, LAND, CROUCH, DASH, GUARD, ATTACK, HURT, KNOCKDOWN, GETUP, VICTORY, DEAD }
     public enum MoveVariant {
@@ -23,6 +36,10 @@ public class PlayerEntity extends Combatant {
         HEAVY_CLEAVE, HEAVY_LOW, HEAVY_UP, AIR_DIVE, AIR_HEAVY
     }
 
+    /**
+     * Immutable snapshot of one active hit, produced once per swing and consumed
+     * by the combat engine to resolve damage, poise damage, knockback and waves.
+     */
     public static final class Strike {
         public final AttackKind kind;
         public final int damage;
@@ -99,6 +116,7 @@ public class PlayerEntity extends Combatant {
         }
     }
 
+    // ---- Core tuning: movement, i-frames and ability cooldowns ------------
     private static final int BASE_MAX_HP = 120;
     private static final double BASE_SPEED = 650.0;
     private static final double JUMP_VELOCITY = -840.0;
@@ -121,6 +139,7 @@ public class PlayerEntity extends Combatant {
     private static final int MAX_JUMPS = 2;
     private static final double RIG_SCALE = 1.14;
 
+    // ---- Attack frame data: three-hit light combo, heavy and air dive -----
     private static final double[] LIGHT_WINDUP = {0.030, 0.028, 0.036};
     private static final double[] LIGHT_ACTIVE = {0.056, 0.056, 0.070};
     private static final double[] LIGHT_RECOVER = {0.138, 0.158, 0.165};
@@ -229,6 +248,10 @@ public class PlayerEntity extends Combatant {
         setActive(true);
     }
 
+    /**
+     * Picks the default weapon for the level's evolution theme unless the player
+     * has explicitly equipped a custom weapon through the armory.
+     */
     public void setLevelEvolutionId(String levelId) {
         if (levelId != null && !levelId.isBlank()) {
             this.levelEvolutionId = levelId;
@@ -267,6 +290,10 @@ public class PlayerEntity extends Combatant {
         applyEquipmentStats();
     }
 
+    /**
+     * Translates the four progression ranks (vitality, might, agility, mastery)
+     * into flat stat bonuses, then recomputes derived equipment stats.
+     */
     public void applyProgressionBonuses(PlayerProgress progress) {
         if (progress == null) return;
         this.skillHpBonus = progress.getVitalityRank() * 12;
@@ -276,6 +303,12 @@ public class PlayerEntity extends Combatant {
         applyEquipmentStats();
     }
 
+    /**
+     * Recomputes max HP, damage/defense/speed/crit/echo multipliers and the
+     * animator weapon family from the current loadout plus skill bonuses.
+     * Raising max HP also heals the hero by the gained amount, and a hero who
+     * was already full stays full.
+     */
     public void applyEquipmentStats() {
         int targetMax = BASE_MAX_HP + loadout.totalHpBonus() + skillHpBonus;
         boolean wasFull = getHp() >= getMaxHp();
@@ -314,6 +347,10 @@ public class PlayerEntity extends Combatant {
         overrideClipActive = false;
     }
 
+    /**
+     * Resets every transient combat timer and places the hero at a fixed spot,
+     * used when a boss intro or finisher cinematic takes over control.
+     */
     public void haltForCinematic(boolean faceRight, double x) {
         attackPhase = AttackPhase.NONE;
         attackTimer = 0;

@@ -1,5 +1,7 @@
 package model;
 
+// Groups the equipment currently selected for a player.
+
 import model.EquipmentItem.Slot;
 
 import java.util.Collections;

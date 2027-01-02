@@ -12,6 +12,12 @@ import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
+/**
+ * Animated backdrop panel used behind the lobby and menu screens.
+ * Paints an optional parallax vista image, a darkening gradient overlay,
+ * a slowly rotating tesseract outline and a field of drifting light particles
+ * animated by a Swing timer.
+ */
 public class LiveBackdropPanel extends JPanel {
     private static final int PARTICLE_COUNT = 68;
 
@@ -47,6 +53,8 @@ public class LiveBackdropPanel extends JPanel {
             pphase[i] = rng.nextDouble() * Math.PI * 2.0;
         }
 
+        // Advance and repaint the particle field about 30 times per second,
+        // skipping the work entirely while the panel is not on screen.
         this.animTimer = new Timer(33, e -> {
             if (!isShowing()) return;
             double dt = 0.033;

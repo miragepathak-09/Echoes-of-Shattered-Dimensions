@@ -1,5 +1,7 @@
 package model;
 
+// Lists the weapon styles available to the player.
+
 import java.awt.Color;
 
 public enum WeaponStyle {

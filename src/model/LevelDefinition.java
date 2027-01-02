@@ -1,5 +1,7 @@
 package model;
 
+// Stores the display and gameplay metadata for one campaign level.
+
 import java.util.List;
 
 public class LevelDefinition {

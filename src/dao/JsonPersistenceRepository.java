@@ -20,6 +20,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * File-backed implementation of {@link PersistenceRepository}.
+ * <p>
+ * All state lives in five UTF-8 JSON documents inside the data directory
+ * ({@code users.json}, {@code progress.json}, {@code scores.json},
+ * {@code settings.json}, {@code session.json}). Methods are synchronized because
+ * the game and UI can touch persistence from different threads.
+ * <p>
+ * Reads are defensive: missing files are treated as empty, and corrupt JSON is
+ * logged and ignored rather than crashing the game.
+ */
 public class JsonPersistenceRepository implements PersistenceRepository {
     private final Path dataDir;
     private final Path usersFile;
@@ -66,6 +77,10 @@ public class JsonPersistenceRepository implements PersistenceRepository {
         }
     }
 
+    /**
+     * Reads a JSON list of objects, silently skipping malformed entries.
+     * Returns an empty list when the file does not exist or cannot be parsed.
+     */
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> readListSafe(Path path) {
         String raw = readTextSafe(path);
@@ -182,6 +197,10 @@ public class JsonPersistenceRepository implements PersistenceRepository {
         writeTextSafe(usersFile, JsonCodec.stringify(serialized));
     }
 
+    /**
+     * Removes a user and all of their associated progress and settings so deleted
+     * accounts do not leave orphaned data behind.
+     */
     @Override
     public synchronized void deleteUser(String userId) {
         if (userId == null) return;
@@ -331,6 +350,10 @@ public class JsonPersistenceRepository implements PersistenceRepository {
         return entries;
     }
 
+    /**
+     * Keeps only the top 100 leaderboard entries after sorting, preventing the
+     * scores file from growing without bound as runs accumulate.
+     */
     @Override
     public synchronized void addLeaderboardEntry(LeaderboardEntry entry) {
         if (entry == null) return;

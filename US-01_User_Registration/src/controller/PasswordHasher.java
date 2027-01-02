@@ -6,11 +6,17 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 
+/**
+ * US-01 (User Registration) credential helper.
+ * Provides salted SHA-256 hashing shared by account creation and the
+ * password-recovery flow so no secret is ever persisted as plain text.
+ */
 public final class PasswordHasher {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private PasswordHasher() {}
 
+    /** Generates a random 16-byte salt encoded as Base64 for storage. */
     public static String generateSalt() {
         byte[] bytes = new byte[16];
         RANDOM.nextBytes(bytes);

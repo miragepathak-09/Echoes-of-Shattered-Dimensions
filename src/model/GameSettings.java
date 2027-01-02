@@ -1,5 +1,10 @@
 package model;
 
+/**
+ * Player-tunable settings for gameplay, audio and HUD presentation.
+ * Every setter clamps its input to a supported range so out-of-bounds values
+ * from the UI sliders or a loaded save file can never reach the game loop.
+ */
 public class GameSettings {
     private int movementSpeedPercent = 70;
     private int mouseSensitivityPercent = 50;
@@ -42,6 +47,10 @@ public class GameSettings {
     public boolean isMuted() { return muted; }
     public void setMuted(boolean muted) { this.muted = muted; }
 
+    /**
+     * Converts the stored movement-speed percentage into the multiplier applied
+     * to the player's base speed: 0% maps to 0.75x and 120% to 1.29x.
+     */
     public double getSpeedMultiplier() {
         return 0.75 + (movementSpeedPercent / 100.0) * 0.45;
     }

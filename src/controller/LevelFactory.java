@@ -73,7 +73,7 @@ public final class LevelFactory {
     }
 
     public static LevelLayout build(String levelId, int logicalWidth, double floorY) {
-        String id = levelId == null ? "LEVEL_1" : levelId;
+        String id = levelId == null || levelId.isBlank() ? "LEVEL_1" : levelId.trim();
         double spawnX = 300.0;
         double bossX = 1010.0;
         List<Spawn> spawns = new ArrayList<>();

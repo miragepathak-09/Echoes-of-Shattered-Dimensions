@@ -1,5 +1,7 @@
 package model;
 
+// Models a moving attack instance and its collision behavior.
+
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;

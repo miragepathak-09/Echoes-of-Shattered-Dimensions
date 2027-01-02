@@ -2,6 +2,13 @@ package view;
 
 import controller.ui.RegisterRecoveryPresenter;
 
+/**
+ * Swing view for the registration and password-recovery screen.
+ * <p>
+ * The panel stays passive: it forwards every button click to a
+ * {@code RegisterRecoveryPresenter} and exposes its widgets as public fields so
+ * the presenter can read input values and update status labels.
+ */
 public class RegisterRecoveryPanel extends javax.swing.JPanel {
     private RegisterRecoveryPresenter presenter;
 
@@ -9,6 +16,9 @@ public class RegisterRecoveryPanel extends javax.swing.JPanel {
         initComponents();
     }
 
+    /**
+     * Connects this view to its presenter; buttons become live only after binding.
+     */
     public void bind(RegisterRecoveryPresenter presenter) {
         this.presenter = presenter;
     }
@@ -273,22 +283,37 @@ public class RegisterRecoveryPanel extends javax.swing.JPanel {
         add(columnsPanel, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    /**
+     * Navigates back to the login screen.
+     */
     private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
         if (presenter != null) presenter.onBackClicked();
     }//GEN-LAST:event_backButtonActionPerformed
 
+    /**
+     * Toggles plain-text visibility of the password and confirm-password fields.
+     */
     private void regToggleVisButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_regToggleVisButtonActionPerformed
         if (presenter != null) presenter.onToggleVisibilityClicked();
     }//GEN-LAST:event_regToggleVisButtonActionPerformed
 
+    /**
+     * Submits the registration form to the presenter.
+     */
     private void createAccountButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createAccountButtonActionPerformed
         if (presenter != null) presenter.onCreateAccountClicked();
     }//GEN-LAST:event_createAccountButtonActionPerformed
 
+    /**
+     * Asks the presenter to look up the security question for the entered username/email.
+     */
     private void findQuestionButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_findQuestionButtonActionPerformed
         if (presenter != null) presenter.onFindQuestionClicked();
     }//GEN-LAST:event_findQuestionButtonActionPerformed
 
+    /**
+     * Submits the security answer and new password to the presenter.
+     */
     private void resetPasswordButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_resetPasswordButtonActionPerformed
         if (presenter != null) presenter.onResetPasswordClicked();
     }//GEN-LAST:event_resetPasswordButtonActionPerformed

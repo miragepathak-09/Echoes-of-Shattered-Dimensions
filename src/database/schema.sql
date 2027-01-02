@@ -1,9 +1,16 @@
+-- Echoes of Shattered Dimensions — MySQL schema
+-- Run this script manually, or let DatabaseConfig bootstrap the same structure
+-- automatically on first connection. All statements are idempotent.
+
+-- Dedicated database for accounts, progress, leaderboard and settings.
 CREATE DATABASE IF NOT EXISTS echoes_db
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
 USE echoes_db;
 
+-- Registered accounts. Passwords and security answers are stored as salted SHA-256
+-- hashes; failed_attempts / locked_until_ms implement the temporary login lockout.
 CREATE TABLE IF NOT EXISTS users (
     user_id VARCHAR(64) PRIMARY KEY,
     username VARCHAR(64) NOT NULL UNIQUE,
@@ -18,6 +25,8 @@ CREATE TABLE IF NOT EXISTS users (
     locked_until_ms BIGINT NOT NULL DEFAULT 0
 );
 
+-- One row per player: campaign unlocks, best scores/times, character ranks,
+-- loadout and lifetime stats. Child of users, cascaded on account deletion.
 CREATE TABLE IF NOT EXISTS player_progress (
     user_id VARCHAR(64) PRIMARY KEY,
     unlocked_levels TEXT NOT NULL,
@@ -42,6 +51,7 @@ CREATE TABLE IF NOT EXISTS player_progress (
     CONSTRAINT fk_progress_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
+-- Completed runs ranked by score (then fastest time). Rows reference the owning user.
 CREATE TABLE IF NOT EXISTS leaderboard_entries (
     entry_id VARCHAR(64) PRIMARY KEY,
     user_id VARCHAR(64) NOT NULL,
@@ -56,6 +66,7 @@ CREATE TABLE IF NOT EXISTS leaderboard_entries (
     CONSTRAINT fk_lb_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
+-- Per-user gameplay preferences stored as a single JSON document.
 CREATE TABLE IF NOT EXISTS user_settings (
     user_id VARCHAR(64) PRIMARY KEY,
     settings_json TEXT NOT NULL,

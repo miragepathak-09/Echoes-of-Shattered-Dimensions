@@ -1,5 +1,7 @@
 package model;
 
+// Holds player state used by movement, combat, and abilities.
+
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;

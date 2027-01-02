@@ -132,8 +132,8 @@ public enum WeaponStyle {
     public Color getTrailAccent() { return trailAccent; }
 
     public static WeaponStyle forLevelId(String levelId) {
-        if (levelId == null) return TWIN_CURVED;
-        return switch (levelId) {
+        if (levelId == null || levelId.isBlank()) return TWIN_CURVED;
+        return switch (levelId.trim()) {
             case "LEVEL_2" -> SPEAR;
             case "LEVEL_4" -> LONG_SWORD;
             case "LEVEL_3" -> VOID_GLAIVE;

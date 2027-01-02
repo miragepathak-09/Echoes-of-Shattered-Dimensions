@@ -10,6 +10,15 @@ import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.List;
 
+/**
+ * Level 2 boss — Malgraven, the Eternal Executioner.
+ * <p>
+ * Fights with a chained greataxe and cycles through telegraphed patterns:
+ * a multi-hit cleave chain, a ground chain sweep, delayed chain-lock explosions,
+ * a counter stance that punishes close players, a crimson blink that repositions
+ * next to the player, and a phase-3 whip storm. Later phases unlock extra follow-ups
+ * and shorten telegraph windows.
+ */
 public class MalgravenBoss extends BossEntity {
     private static final Color CRIMSON = new Color(255, 98, 66);
     private static final Color CRIMSON_PALE = new Color(255, 186, 140);
@@ -22,6 +31,10 @@ public class MalgravenBoss extends BossEntity {
         setY(GameLimits.FLOOR_Y);
     }
 
+    /**
+     * Spawns the actual hitboxes/hazards when a telegraph finishes. Each action
+     * string set by {@link #updateAttack} maps to one concrete attack payload.
+     */
     @Override
     protected void onTelegraphRelease(PlayerEntity player, List<Projectile> projectiles, List<HazardZone> hazards) {
         counterStanceActive = false;
@@ -84,6 +97,11 @@ public class MalgravenBoss extends BossEntity {
         }
     }
 
+    /**
+     * Boss AI state machine. While the "choose" action runs, Malgraven closes
+     * distance and occasionally blinks; once in range it rotates through a
+     * phase-dependent pattern count and chains the cleave sequence before recovering.
+     */
     @Override
     protected void updateAttack(PlayerEntity player, double dt, List<Projectile> projectiles, List<HazardZone> hazards) {
         if (actionTimer > 0) actionTimer = Math.max(0.0, actionTimer - dt);
@@ -172,6 +190,11 @@ public class MalgravenBoss extends BossEntity {
         }
     }
 
+    /**
+     * Procedurally draws the executioner: chained limbs, glowing cracks, horned helm
+     * and a greataxe whose pose is driven by the current action and telegraph ratio
+     * (windup lifts the weapon, release swings it through).
+     */
     @Override
     protected void drawBody(Graphics2D g2, double t, double tel) {
         boolean cleaving = action.startsWith("cleave");

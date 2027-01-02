@@ -113,9 +113,10 @@ public class PlayerProgress {
         if (levelId == null || levelId.isBlank()) {
             return;
         }
+        levelId = levelId.trim();
         completedLevels.add(levelId);
         if (bossName != null && !bossName.isBlank()) {
-            defeatedBosses.add(bossName);
+            defeatedBosses.add(bossName.trim());
         }
         int prevBest = bestScoresByLevel.getOrDefault(levelId, 0);
         if (runScore > prevBest) {

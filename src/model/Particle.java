@@ -20,13 +20,14 @@ public class Particle {
         this.y = y;
         this.vx = vx;
         this.vy = vy;
-        this.life = maxLife;
         this.maxLife = Math.max(0.05, maxLife);
-        this.size = size;
-        this.color = color;
+        this.life = this.maxLife;
+        this.size = Math.max(1.0, size);
+        this.color = color != null ? color : Color.WHITE;
     }
 
     public boolean update(double dt) {
+        if (dt <= 0) return life > 0;
         x += vx * dt;
         y += vy * dt;
         vx *= 0.94;

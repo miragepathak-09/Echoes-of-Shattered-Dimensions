@@ -1,5 +1,7 @@
 package controller;
 
+// Coordinates account registration, sign-in, recovery, and the active user session.
+
 import dao.PersistenceRepository;
 import model.UserAccount;
 
